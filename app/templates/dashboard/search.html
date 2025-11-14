@@ -1,0 +1,138 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Search - Exam Registration System{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <div class="card shadow-sm glass-card light-panel">
+        <div class="card-body">
+            <form method="get" action="{{ url_for('dashboard.search') }}" class="search-form mb-4">
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text bg-transparent border-0 text-muted"><i class="fas fa-search"></i></span>
+                    <input type="text" name="q" class="form-control border-0" placeholder="Search courses, exams, or messages" value="{{ query }}" autofocus>
+                    <button class="btn btn-primary rounded-pill px-4" type="submit">Search</button>
+                </div>
+            </form>
+            
+            {% if query %}
+            <div class="search-summary text-muted mb-3">
+                Showing results for <span class="fw-semibold">"{{ query }}"</span>
+            </div>
+            {% endif %}
+            
+            {% if query and (course_results or module_results or exam_results or message_results) %}
+            <div class="result-grid">
+                <section class="result-section">
+                    <h5 class="section-heading"><i class="fas fa-book-open text-primary me-2"></i>Courses</h5>
+                    {% if course_results %}
+                    <div class="list-group list-group-flush">
+                        {% for course in course_results %}
+                        <div class="list-group-item bg-transparent">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-semibold mb-1">{{ course.name }}</h6>
+                                    <p class="mb-1 text-muted small">{{ course.description }}</p>
+                                    <span class="badge rounded-pill bg-gradient">{{ course.code }}</span>
+                                </div>
+                                <div class="text-end text-muted small">
+                                    <div>{{ course.department.name }}</div>
+                                    <div>{{ course.credits }} Credits</div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted small">No courses found.</p>
+                    {% endif %}
+                </section>
+                
+                <section class="result-section">
+                    <h5 class="section-heading"><i class="fas fa-puzzle-piece text-success me-2"></i>Modules</h5>
+                    {% if module_results %}
+                    <div class="list-group list-group-flush">
+                        {% for module in module_results %}
+                        <div class="list-group-item bg-transparent">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-semibold mb-1">{{ module.name }}</h6>
+                                    <p class="mb-1 text-muted small">{{ module.course.name }}</p>
+                                    <span class="badge bg-soft">{{ module.code }}</span>
+                                </div>
+                                <div class="text-end text-muted small">
+                                    <div>{{ module.semester or 'TBA' }}</div>
+                                    <div>{{ module.credits }} Credits</div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted small">No modules found.</p>
+                    {% endif %}
+                </section>
+                
+                <section class="result-section">
+                    <h5 class="section-heading"><i class="fas fa-clipboard-check text-success me-2"></i>Exams</h5>
+                    {% if exam_results %}
+                    <div class="list-group list-group-flush">
+                        {% for exam in exam_results %}
+                        <div class="list-group-item bg-transparent">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-semibold mb-1">{{ exam.course.name }}</h6>
+                                    <p class="mb-1 text-muted small">{{ exam.academic_year }} · {{ exam.semester }}</p>
+                                    <span class="badge bg-outline">{{ exam.exam_date.strftime('%d %b %Y') }}</span>
+                                </div>
+                                <div class="text-end text-muted small">
+                                    <div>Venue: {{ exam.venue or 'TBA' }}</div>
+                                    <div>Duration: {{ exam.duration_minutes }} mins</div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted small">No exams match your query.</p>
+                    {% endif %}
+                </section>
+                
+                <section class="result-section">
+                    <h5 class="section-heading"><i class="fas fa-envelope-open-text text-warning me-2"></i>Messages</h5>
+                    {% if message_results %}
+                    <div class="list-group list-group-flush">
+                        {% for msg in message_results %}
+                        <div class="list-group-item bg-transparent">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-semibold mb-1">{{ msg.subject }}</h6>
+                                    <p class="mb-1 text-muted small">{{ msg.body }}</p>
+                                    <span class="badge bg-soft">From {{ msg.sender.name }}</span>
+                                </div>
+                                <small class="text-muted">{{ msg.created_at.strftime('%d/%m/%Y %H:%M') }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted small">No messages found.</p>
+                    {% endif %}
+                </section>
+            </div>
+            {% elif query %}
+            <div class="text-center py-5">
+                <i class="fas fa-binoculars fa-3x text-muted mb-3"></i>
+                <h5>No results found</h5>
+                <p class="text-muted">Try different keywords or check your spelling.</p>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5>Start exploring</h5>
+                <p class="text-muted">Search for a course, module, exam, or message to get started.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Dashboard - Exam Registration System{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card shadow-sm glass-card">
+            <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h4 class="fw-bold mb-1">Lesotho Exam Hub</h4>
+                    <p class="text-muted mb-0">Your personalised view of registrations, analytics, and support tickets.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-soft text-uppercase">Role: {{ current_user.role }}</span>
+                    <span class="badge bg-gradient">ID: {{ current_user.student_id }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stats-card bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-uppercase small mb-1">Unread Messages</p>
+                    <h3 class="fw-bold">{{ unread_messages }}</h3>
+                </div>
+                <i class="fas fa-envelope-open fa-2x"></i>
+            </div>
+            <p class="small mt-3 mb-0">Faculty and admin reply directly to your inbox.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stats-card bg-success text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-uppercase small mb-1">Confirmed Exams</p>
+                    <h3 class="fw-bold">{{ recent_registrations|length }}</h3>
+                </div>
+                <i class="fas fa-check-circle fa-2x"></i>
+            </div>
+            <p class="small mt-3 mb-0">Keep codes safe for blockchain verification.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stats-card bg-dark text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-uppercase small mb-1">Support Tickets</p>
+                    <h3 class="fw-bold">{{ current_user.sent_messages.filter_by(is_ticket=True).count() }}</h3>
+                </div>
+                <i class="fas fa-life-ring fa-2x"></i>
+            </div>
+            <p class="small mt-3 mb-0">Track responses from Maseru HQ and faculty desks.</p>
+        </div>
+    </div>
+
+    {% if current_user.role == 'STUDENT' %}
+    <div class="col-lg-6">
+        <div class="card shadow-sm glass-card h-100">
+            <div class="card-body">
+                <h5 class="card-title fw-bold"><i class="fas fa-graduation-cap text-primary"></i> Quick Actions</h5>
+                <div class="d-grid gap-2 mt-3">
+                    <a href="{{ url_for('exams.register') }}" class="btn btn-primary rounded-pill">
+                        <i class="fas fa-edit"></i> Register for New Exam
+                    </a>
+                    <a href="{{ url_for('exams.view_registered') }}" class="btn btn-outline-primary rounded-pill">
+                        <i class="fas fa-list"></i> View My Registered Exams
+                    </a>
+                    <a href="{{ url_for('dashboard.calendar') }}" class="btn btn-outline-secondary rounded-pill">
+                        <i class="fas fa-calendar"></i> View Exam Calendar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm glass-card h-100">
+            <div class="card-body">
+                <h5 class="card-title fw-bold"><i class="fas fa-lightbulb text-warning"></i> Trending Modules</h5>
+                {% if trending_modules %}
+                <div class="list-group list-group-flush mt-3">
+                    {% for module in trending_modules %}
+                    <div class="list-group-item bg-transparent">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <h6 class="fw-semibold mb-1">{{ module.name }}</h6>
+                                <p class="text-muted small mb-1">{{ module.course.name }}</p>
+                                <span class="badge bg-soft">{{ module.code }}</span>
+                            </div>
+                            <div class="text-end small text-muted">
+                                <div>{{ module.semester or 'Semester TBA' }}</div>
+                                <div>{{ module.credits }} credits</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted mt-3">Module data will appear here after the first seeding run.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm glass-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title fw-bold"><i class="fas fa-clock text-success"></i> Recent Registrations</h5>
+                    <a href="{{ url_for('exams.view_registered') }}" class="btn btn-sm btn-outline-secondary rounded-pill">View all</a>
+                </div>
+                {% if recent_registrations %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th>Exam Date</th>
+                                <th>Venue</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reg in recent_registrations %}
+                            <tr>
+                                <td>{{ reg.exam.course.name }}</td>
+                                <td>{{ reg.exam.exam_date.strftime('%d %b %Y') }}</td>
+                                <td>{{ reg.exam.venue or 'TBA' }}</td>
+                                <td><span class="badge bg-success">{{ reg.status.capitalize() }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No exam registrations yet. <a href="{{ url_for('exams.register') }}">Register now</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

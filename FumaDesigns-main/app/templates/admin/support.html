@@ -1,0 +1,86 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Support Tickets - Admin{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card shadow-sm glass-card">
+            <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h4 class="fw-bold mb-1"><i class="fas fa-headset text-primary"></i> Support Tickets</h4>
+                    <p class="text-muted mb-0">Respond to student tickets from across Lesotho campuses.</p>
+                </div>
+                <div class="btn-group">
+                    <a href="{{ url_for('admin.tickets', status='open') }}" class="btn btn-outline-primary btn-sm {% if current_status == 'open' %}active{% endif %}">Open</a>
+                    <a href="{{ url_for('admin.tickets', status='awaiting_support') }}" class="btn btn-outline-primary btn-sm {% if current_status == 'awaiting_support' %}active{% endif %}">Awaiting Support</a>
+                    <a href="{{ url_for('admin.tickets', status='responded') }}" class="btn btn-outline-primary btn-sm {% if current_status == 'responded' %}active{% endif %}">Responded</a>
+                    <a href="{{ url_for('admin.tickets', status='all') }}" class="btn btn-outline-primary btn-sm {% if current_status == 'all' %}active{% endif %}">All</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                {% if tickets %}
+                <div class="list-group list-group-flush">
+                    {% for ticket in tickets %}
+                    <div class="list-group-item bg-transparent" id="ticket-{{ ticket.id }}">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                            <div>
+                                <h6 class="fw-semibold mb-1">{{ ticket.subject }}</h6>
+                                <p class="text-muted small mb-1">{{ ticket.body }}</p>
+                                <div class="d-flex flex-wrap gap-3 small text-muted">
+                                    <span><i class="fas fa-user-circle"></i> {{ ticket.sender.name }}</span>
+                                    <span><i class="far fa-clock"></i> {{ ticket.last_activity_at.strftime('%d %b %Y %H:%M') }}</span>
+                                </div>
+                                {% if ticket.replies.count() %}
+                                <div class="mt-2 ps-3 border-start small">
+                                    {% for reply in ticket.replies.order_by(Message.created_at.asc()) %}
+                                    <div class="mb-2">
+                                        <strong>{{ reply.sender.name }}</strong>
+                                        <span class="text-muted">{{ reply.created_at.strftime('%d %b %Y %H:%M') }}</span>
+                                        <div>{{ reply.body }}</div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="text-end">
+                                <span class="badge {% if ticket.ticket_status == 'responded' %}bg-success{% elif ticket.ticket_status == 'awaiting_support' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                    {{ ticket.ticket_status.replace('_', ' ').title() }}
+                                </span>
+                            </div>
+                        </div>
+                        <form method="post" class="mt-3 row g-2 align-items-center">
+                            <input type="hidden" name="message_id" value="{{ ticket.id }}">
+                            <div class="col-md-8">
+                                <input type="text" name="body" class="form-control rounded-pill" placeholder="Reply to {{ ticket.sender.name }}" required>
+                            </div>
+                            <div class="col-md-4 d-flex gap-2">
+                                <button name="action" value="reply" class="btn btn-primary rounded-pill flex-grow-1">
+                                    <i class="fas fa-paper-plane"></i> Reply
+                                </button>
+                                <button name="action" value="close" class="btn btn-outline-secondary rounded-pill" onclick="return confirm('Close this ticket?');">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-sun fa-3x text-muted mb-3"></i>
+                    <h5>No tickets in this view</h5>
+                    <p class="text-muted mb-0">Switch filters or encourage students to open support requests.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

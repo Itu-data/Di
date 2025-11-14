@@ -1,0 +1,122 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Settings - Exam Registration System{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm glass-card">
+            <div class="card-body">
+                <h4 class="card-title fw-bold mb-4"><i class="fas fa-user-edit text-primary"></i> Profile</h4>
+                <form method="POST" action="{{ url_for('gdpr.update_profile') }}" class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small">Full Name</label>
+                        <input type="text" class="form-control rounded-pill" name="name" value="{{ current_user.name }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Email Address</label>
+                        <input type="email" class="form-control rounded-pill" name="email" value="{{ current_user.email }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Student ID</label>
+                        <input type="text" class="form-control rounded-pill" value="{{ current_user.student_id }}" disabled>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Role</label>
+                        <input type="text" class="form-control rounded-pill" value="{{ current_user.role }}" disabled>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary rounded-pill">Update Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+                <h4 class="card-title fw-bold mb-3"><i class="fas fa-shield-alt text-success"></i> Security</h4>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Change Password</h6>
+                        <form method="post" action="{{ url_for('dashboard.update_password') }}">
+                            <div class="mb-2">
+                                <label class="form-label small">Current Password</label>
+                                <input type="password" class="form-control rounded-pill" name="current_password" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small">New Password</label>
+                                <input type="password" class="form-control rounded-pill" name="new_password" minlength="8" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small">Confirm Password</label>
+                                <input type="password" class="form-control rounded-pill" name="confirm_password" minlength="8" required>
+                            </div>
+                            <button type="submit" class="btn btn-outline-primary rounded-pill btn-sm">Update Password</button>
+                        </form>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Two-Factor Authentication</h6>
+                        <p class="small">Status: {% if current_user.two_factor_enabled %}<span class="badge bg-success">Enabled</span>{% else %}<span class="badge bg-danger">Disabled</span>{% endif %}</p>
+                        <form method="post" action="{{ url_for('dashboard.toggle_two_factor') }}">
+                            {% if current_user.two_factor_enabled %}
+                            <input type="hidden" name="action" value="disable">
+                            <button type="submit" class="btn btn-outline-danger rounded-pill btn-sm">Disable 2FA</button>
+                            {% else %}
+                            <input type="hidden" name="action" value="enable">
+                            <button type="submit" class="btn btn-outline-success rounded-pill btn-sm">Enable 2FA</button>
+                            {% endif %}
+                        </form>
+                        {% if otp_demo_code %}
+                        <div class="alert alert-success mt-3 small" role="alert">
+                            <strong>Live code:</strong> {{ otp_demo_code }} <br>
+                            Refresh the page if the code changes before you log in.
+                        </div>
+                        {% endif %}
+                        {% if new_two_factor_secret %}
+                        <div class="alert alert-info mt-3" role="alert">
+                            <strong>Setup key:</strong> {{ new_two_factor_secret }}<br>
+                            Enter this code during login or scan it with an authenticator app.
+                        </div>
+                        {% endif %}
+                        {% if otp_uri %}
+                        <div class="alert alert-light border small" role="alert">
+                            <div class="fw-semibold mb-1"><i class="fas fa-qrcode"></i> Authenticator link</div>
+                            <code class="text-wrap d-block">{{ otp_uri }}</code>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm glass-card">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase small">GDPR Data Rights</h6>
+                <div class="d-grid gap-2 mt-3">
+                    <a href="{{ url_for('gdpr.export_data') }}" class="btn btn-outline-primary rounded-pill btn-sm"><i class="fas fa-download"></i> Download My Data</a>
+                    <form method="POST" action="{{ url_for('gdpr.request_deletion') }}" onsubmit="return confirm('Are you sure you want to request account deletion?');">
+                        <button type="submit" class="btn btn-outline-danger rounded-pill btn-sm w-100"><i class="fas fa-trash"></i> Request Account Deletion</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('gdpr.withdraw_consent') }}" onsubmit="return confirm('Withdrawing consent will deactivate your account. Continue?');">
+                        <button type="submit" class="btn btn-outline-warning rounded-pill btn-sm w-100"><i class="fas fa-ban"></i> Withdraw Consent</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase small">Notification Preferences</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                    <label class="form-check-label" for="emailNotifications">Email updates for exam changes</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="reminderNotifications" checked>
+                    <label class="form-check-label" for="reminderNotifications">Exam reminders and confirmations</label>
+                </div>
+                <p class="small text-muted mt-3">Notification preferences are stored locally for now.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

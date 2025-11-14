@@ -1,0 +1,55 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Registration Approvals - Exam Registration System{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm glass-card">
+    <div class="card-body">
+        <h4 class="card-title fw-bold mb-3"><i class="fas fa-user-check text-success"></i> Pending Approvals</h4>
+        {% if pending %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Exam Date</th>
+                        <th>Confirmation Code</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in pending %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ reg.student.name }}</div>
+                            <div class="text-muted small">{{ reg.student.student_id }}</div>
+                        </td>
+                        <td>{{ reg.exam.course.name }}</td>
+                        <td>{{ reg.exam.exam_date.strftime('%d %b %Y') }}</td>
+                        <td><span class="badge bg-soft">{{ reg.confirmation_code }}</span></td>
+                        <td>
+                            <form method="post" action="{{ url_for('faculty.approvals') }}" class="d-flex flex-column gap-2">
+                                <input type="hidden" name="registration_id" value="{{ reg.id }}">
+                                <textarea class="form-control form-control-sm frosted" name="faculty_comment" rows="2" placeholder="Comment (optional)"></textarea>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" name="action" value="approve" class="btn btn-success btn-sm rounded-pill"><i class="fas fa-check"></i> Approve</button>
+                                    <button type="submit" name="action" value="reject" class="btn btn-outline-danger btn-sm rounded-pill"><i class="fas fa-undo"></i> Return</button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-smile-beam fa-3x text-success mb-3"></i>
+            <h5>All caught up!</h5>
+            <p class="text-muted">There are no registrations waiting for approval.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

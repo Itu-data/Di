@@ -1,0 +1,58 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Manage Exam Approvals - Exam Registration System{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm glass-card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h4 class="fw-bold mb-0"><i class="fas fa-calendar-check text-primary"></i> Pending Exam Approvals</h4>
+            <span class="badge bg-gradient">{{ registrations|length }} awaiting action</span>
+        </div>
+        {% if registrations %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Exam Date</th>
+                        <th>Confirmation Code</th>
+                        <th>Registered</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in registrations %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ reg.student.name }}</div>
+                            <div class="text-muted small">{{ reg.student.student_id }}</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ reg.exam.course.name }}</div>
+                            <div class="text-muted small">{{ reg.exam.course.code }}</div>
+                        </td>
+                        <td>{{ reg.exam.exam_date.strftime('%d %b %Y') }}</td>
+                        <td><span class="badge bg-outline">{{ reg.confirmation_code }}</span></td>
+                        <td class="small text-muted">{{ reg.confirmed_at.strftime('%d %b %Y %H:%M') if reg.confirmed_at else 'Awaiting confirmation' }}</td>
+                        <td class="text-end">
+                            <form method="post" action="{{ url_for('exams.approve_registration', registration_id=reg.id) }}">
+                                <button type="submit" class="btn btn-success btn-sm rounded-pill"><i class="fas fa-check"></i> Approve</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-clipboard-check fa-3x text-success mb-3"></i>
+            <h5>All caught up!</h5>
+            <p class="text-muted">There are no registrations waiting for faculty approval.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

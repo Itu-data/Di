@@ -1,0 +1,123 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Dashboard - Exam Registration System{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-graduation-cap text-primary"></i> Quick Actions</h5>
+                <div class="d-grid gap-2 mt-3">
+                    <a href="{{ url_for('exams.register') }}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Register for New Exam
+                    </a>
+                    <a href="{{ url_for('exams.view_registered') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-list"></i> View My Registered Exams
+                    </a>
+                    <a href="{{ url_for('dashboard.calendar') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-calendar"></i> View Exam Calendar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-info-circle text-info"></i> Account Information</h5>
+                <div class="mt-3">
+                    <p><strong>Student ID:</strong> {{ current_user.student_id }}</p>
+                    <p><strong>Email:</strong> {{ current_user.email }}</p>
+                    <p><strong>Role:</strong> <span class="badge bg-gradient">{{ current_user.role }}</span></p>
+                    <p><strong>Member Since:</strong> {{ current_user.created_at.strftime('%B %d, %Y') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card shadow-sm glass-card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-robot text-success"></i> Assistant Highlights</h5>
+                <p class="text-muted small">Tap into the assistant for personalised analytics and study insights.</p>
+                <a href="{{ url_for('assistant.index') }}" class="btn btn-outline-success rounded-pill w-100 mb-3">Ask the Assistant</a>
+                <p class="small text-uppercase text-muted mb-2">Exam-ready tips</p>
+                <ul class="list-unstyled small mb-0">
+                    <li><i class="fas fa-check-circle text-success me-2"></i> Confirm pending registrations to unlock reminders.</li>
+                    <li><i class="fas fa-lightbulb text-warning me-2"></i> Track support tickets directly from your inbox.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-layer-group text-primary"></i> Trending Modules</h5>
+                {% if trending_modules %}
+                <div class="table-responsive mt-3">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Module</th>
+                                <th>Course</th>
+                                <th>Semester</th>
+                                <th>Credits</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for module in trending_modules %}
+                            <tr>
+                                <td>{{ module.name }} <span class="badge bg-soft ms-1">{{ module.code }}</span></td>
+                                <td>{{ module.course.name }}</td>
+                                <td>{{ module.semester or 'TBA' }}</td>
+                                <td><span class="badge bg-gradient">{{ module.credits }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mt-3">Modules will appear here once departments add them.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-clock text-success"></i> Recent Registrations</h5>
+                {% if recent_registrations %}
+                <div class="table-responsive mt-3">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th>Exam Date</th>
+                                <th>Venue</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reg in recent_registrations %}
+                            <tr>
+                                <td>{{ reg.exam.course.name }}</td>
+                                <td>{{ reg.exam.exam_date.strftime('%B %d, %Y') }}</td>
+                                <td>{{ reg.exam.venue or 'TBA' }}</td>
+                                <td><span class="badge bg-gradient">{{ reg.status.capitalize() }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mt-3">No exam registrations yet. <a href="{{ url_for('exams.register') }}">Register now</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

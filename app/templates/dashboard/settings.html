@@ -1,0 +1,85 @@
+                <div class="mb-4">
+                    <h6>Profile Information <small class="text-muted">(GDPR Article 16 - Right to Rectification)</small></h6>
+                    <form method="POST" action="{{ url_for('gdpr.update_profile') }}">
+                        <div class="mb-2">
+                            <label class="form-label small">Name</label>
+                            <input type="text" class="form-control form-control-sm" name="name" value="{{ current_user.name }}" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small">Email</label>
+                            <input type="email" class="form-control form-control-sm" name="email" value="{{ current_user.email }}" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small">Phone Number</label>
+                            <input type="tel" class="form-control form-control-sm" name="phone_number" value="{{ current_user.phone_number or '+266' }}" required>
+                            <small class="text-muted">Lesotho (+266) numbers ensure we can reach you quickly.</small>
+                        </div>
+                        <p class="mb-2"><small><strong>Student ID:</strong> {{ current_user.student_id }} <span class="text-muted">(Cannot be changed)</span></small></p>
+                        <p class="mb-2"><small><strong>Role:</strong> <span class="badge bg-gradient">{{ current_user.role }}</span></small></p>
+                        <button type="submit" class="btn btn-primary btn-sm">Update Profile</button>
+                    </form>
+                </div>
+                <div class="mb-4">
+                    <h6>Security</h6>
+                    <form method="post" action="{{ url_for('dashboard.update_password') }}" class="row g-2 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label small">Current Password</label>
+                            <input type="password" class="form-control form-control-sm" name="current_password" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">New Password</label>
+                            <input type="password" class="form-control form-control-sm" name="new_password" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Confirm Password</label>
+                            <input type="password" class="form-control form-control-sm" name="confirm_password" required>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-outline-primary btn-sm mt-2">Update Password</button>
+                        </div>
+                    </form>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>Two-Factor Authentication</strong>
+                            <span class="badge {{ 'bg-success' if current_user.two_factor_enabled else 'bg-secondary' }} ms-2">
+                                {{ 'Enabled' if current_user.two_factor_enabled else 'Disabled' }}
+                            </span>
+                            {% if current_user.two_factor_phone %}
+                            <div class="small text-muted">{{ current_user.two_factor_phone }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if current_user.two_factor_enabled %}
+                    <form method="post" action="{{ url_for('dashboard.manage_two_factor') }}">
+                        <input type="hidden" name="action" value="disable">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Disable Two-Factor Authentication</button>
+                    </form>
+                    {% elif pending_two_factor %}
+                    <form method="post" action="{{ url_for('dashboard.manage_two_factor') }}" class="mt-2 row g-2 align-items-end">
+                        <input type="hidden" name="action" value="verify">
+                        <div class="col-md-6">
+                            <label class="form-label small">Verification Code</label>
+                            <input type="text" class="form-control form-control-sm" name="verification_code" placeholder="Enter 6-digit code" required>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-success btn-sm mt-4">Verify</button>
+                        </div>
+                    </form>
+                    <form method="post" action="{{ url_for('dashboard.manage_two_factor') }}" class="mt-2">
+                        <input type="hidden" name="action" value="disable">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Cancel Setup</button>
+                    </form>
+                    {% else %}
+                    <form method="post" action="{{ url_for('dashboard.manage_two_factor') }}" class="row g-2 align-items-end">
+                        <input type="hidden" name="action" value="init">
+                        <div class="col-md-6">
+                            <label class="form-label small">Mobile Number (+266)</label>
+                            <input type="tel" class="form-control form-control-sm" name="phone_number" placeholder="+266 58 123 456" required>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-outline-success btn-sm mt-4">Enable 2FA</button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>

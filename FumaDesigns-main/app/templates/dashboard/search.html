@@ -1,0 +1,172 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Unified Search - Exam Registration System{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <div class="card shadow-sm glass-card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap gap-3 align-items-center mb-3">
+                <div>
+                    <h4 class="fw-bold mb-1"><i class="fas fa-search text-primary"></i> Smart Search</h4>
+                    <p class="text-muted mb-0">Find courses, modules, exams, and ticket conversations across the platform.</p>
+                </div>
+                <span class="badge bg-gradient">{{ course_results|length + module_results|length + exam_results|length + message_results|length }} matches</span>
+            </div>
+            <form method="get" action="{{ url_for('dashboard.search') }}" class="search-form">
+                <div class="input-group input-group-lg frosted">
+                    <span class="input-group-text bg-transparent border-0 text-muted"><i class="fas fa-search"></i></span>
+                    <input type="text" name="q" class="form-control border-0" placeholder="Search by code, lecturer, venue, or message" value="{{ query }}" autofocus>
+                    <button class="btn btn-primary rounded-pill px-4" type="submit">Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if query %}
+    {% if course_results or module_results or exam_results or message_results %}
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title fw-bold"><i class="fas fa-book-open text-primary"></i> Courses</h5>
+                        <span class="badge bg-outline">{{ course_results|length }}</span>
+                    </div>
+                    {% if course_results %}
+                    <div class="list-group list-group-flush">
+                        {% for course in course_results %}
+                        <div class="list-group-item bg-transparent">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <h6 class="fw-semibold mb-1">{{ course.name }}</h6>
+                                    <p class="text-muted small mb-1">{{ course.description or 'No description yet.' }}</p>
+                                    <span class="badge bg-gradient">{{ course.code }}</span>
+                                </div>
+                                <div class="text-end small text-muted">
+                                    <div>{{ course.department.name }}</div>
+                                    <div>{{ course.credits }} credits</div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No courses matched "{{ query }}".</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title fw-bold"><i class="fas fa-puzzle-piece text-success"></i> Modules</h5>
+                        <span class="badge bg-outline">{{ module_results|length }}</span>
+                    </div>
+                    {% if module_results %}
+                    <div class="list-group list-group-flush">
+                        {% for module in module_results %}
+                        <div class="list-group-item bg-transparent">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <h6 class="fw-semibold mb-1">{{ module.name }}</h6>
+                                    <p class="text-muted small mb-1">{{ module.course.name }}</p>
+                                    <span class="badge bg-soft">{{ module.code }}</span>
+                                </div>
+                                <div class="text-end small text-muted">
+                                    <div>{{ module.semester or 'Semester TBA' }}</div>
+                                    <div>{{ module.credits }} credits</div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No module content came up in the search.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title fw-bold"><i class="fas fa-clipboard-check text-warning"></i> Exams</h5>
+                        <span class="badge bg-outline">{{ exam_results|length }}</span>
+                    </div>
+                    {% if exam_results %}
+                    <div class="timeline">
+                        {% for exam in exam_results %}
+                        <div class="timeline-item">
+                            <div class="timeline-indicator bg-warning"></div>
+                            <div>
+                                <h6 class="fw-semibold mb-1">{{ exam.course.name }}</h6>
+                                <p class="text-muted small mb-1">{{ exam.academic_year }} · {{ exam.semester }}</p>
+                                <div class="small text-muted d-flex flex-wrap gap-3">
+                                    <span><i class="fas fa-calendar-day"></i> {{ exam.exam_date.strftime('%d %b %Y') }}</span>
+                                    <span><i class="fas fa-map-marker-alt"></i> {{ exam.venue or 'TBA' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No exams scheduled with that keyword.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title fw-bold"><i class="fas fa-envelope-open text-info"></i> Messages & Tickets</h5>
+                        <span class="badge bg-outline">{{ message_results|length }}</span>
+                    </div>
+                    {% if message_results %}
+                    <div class="list-group list-group-flush">
+                        {% for msg in message_results %}
+                        <div class="list-group-item bg-transparent">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <h6 class="fw-semibold mb-1">{{ msg.subject }}</h6>
+                                    <p class="text-muted small mb-1">{{ msg.body }}</p>
+                                    <span class="badge bg-soft">From {{ msg.sender.name }}</span>
+                                    {% if msg.is_ticket %}
+                                    <span class="badge bg-warning text-dark ms-1">{{ msg.ticket_status.replace('_', ' ').title() }}</span>
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted">{{ msg.created_at.strftime('%d %b %Y %H:%M') }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No support messages were matched.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm glass-card text-center py-5">
+        <div class="card-body">
+            <i class="fas fa-binoculars fa-3x text-muted mb-3"></i>
+            <h5 class="fw-bold">No matches for "{{ query }}"</h5>
+            <p class="text-muted">Try Lesotho place names, module codes, or ticket subjects.</p>
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="card shadow-sm glass-card text-center py-5">
+        <div class="card-body">
+            <i class="fas fa-compass fa-3x text-muted mb-3"></i>
+            <h5 class="fw-bold">Explore the registry</h5>
+            <p class="text-muted">Type any Basotho campus, lecturer, or ticket number to get started.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

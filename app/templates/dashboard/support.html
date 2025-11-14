@@ -1,0 +1,156 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Support - Exam Registration System{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm glass-card">
+            <div class="card-body">
+                <h4 class="card-title fw-bold mb-4">Support Center</h4>
+                <h5 class="mt-2">Create a Support Ticket</h5>
+                <form class="mt-3" method="post" action="{{ url_for('dashboard.support') }}">
+                    <input type="hidden" name="form_action" value="ticket">
+                    <div class="mb-3">
+                        <label class="form-label">Subject</label>
+                        <input type="text" class="form-control" name="subject" placeholder="e.g., Unable to confirm exam registration" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Message</label>
+                        <textarea class="form-control" name="message" rows="4" placeholder="Describe your issue" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary rounded-pill">Submit Ticket</button>
+                </form>
+                {% if tickets %}
+                <h5 class="mt-4">Recent Tickets</h5>
+                <div class="list-group mt-3">
+                    {% for ticket in tickets %}
+                    <div class="list-group-item bg-transparent">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-semibold mb-1">{{ ticket.subject }}</h6>
+                                <p class="text-muted small mb-1">{{ ticket.body }}</p>
+                                <span class="badge bg-soft">{{ ticket.created_at.strftime('%d %b %Y %H:%M') }}</span>
+                            </div>
+                            <div class="text-end small text-muted">
+                                <div>To: {{ ticket.receiver.name }}</div>
+                                {% if ticket.is_read %}
+                                <div class="text-success"><i class="fas fa-check-double"></i> Seen</div>
+                                {% else %}
+                                <div><i class="fas fa-check"></i> Delivered</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card shadow-sm glass-card mt-4">
+            <div class="card-body">
+                <h5 class="card-title">Frequently Asked Questions</h5>
+                <div class="accordion mt-3" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                How do I register and confirm exams?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Select "Register for exams", choose your modules, and submit. Use the confirmation code displayed to finalise under "Confirm". Faculty approval is shown once processed.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                What is the blockchain feature used for?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Each registration is hashed and stored on-chain to ensure tamper-proof audit trails for NUL/Lesotho Qualifications Authority compliance.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                How is my data protected?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                We apply RBAC, four-tier classification, GDPR controls, and optional two-factor authentication for all accounts.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm glass-card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-robot text-success"></i> AI Support Assistant</h5>
+                <form method="post" action="{{ url_for('dashboard.support') }}" class="assistant-form mt-3">
+                    <input type="hidden" name="form_action" value="ask_ai">
+                    <div class="input-group input-group-lg">
+                        <input type="text" name="prompt" class="form-control frosted" placeholder="Ask about exams, approvals, or security" required>
+                        <button class="btn btn-success rounded-pill px-4" type="submit"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </form>
+                <div class="assistant-thread mt-4">
+                    {% if ai_history %}
+                    {% for item in ai_history %}
+                    <div class="assistant-exchange">
+                        <div class="prompt-bubble">
+                            <span class="badge bg-gradient me-2">You</span>
+                            {{ item.prompt }}
+                        </div>
+                        <div class="answer-bubble">
+                            <span class="badge bg-soft me-2"><i class="fas fa-robot"></i> Assistant</span>
+                            {{ item.answer }}
+                            {% if item.insights %}
+                            <ul class="insights">
+                                {% for insight in item.insights %}
+                                <li>{{ insight }}</li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="text-center py-4 text-muted small">
+                        <i class="fas fa-sparkles fa-2x mb-2"></i>
+                        <p>Ask the assistant for quick guidance on registrations, blockchain, or analytics.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="card shadow-sm glass-card mt-4">
+            <div class="card-body">
+                <h6 class="card-title">Contact Information</h6>
+                <p class="mt-3"><i class="fas fa-envelope"></i> support@lesothoict.ac.ls</p>
+                <p><i class="fas fa-phone"></i> +266 2231 4455</p>
+                <p><i class="fas fa-map-marker-alt"></i> Kingsway, Maseru, Lesotho</p>
+                <p><i class="fas fa-clock"></i> Mon–Fri: 08:00 - 17:00</p>
+            </div>
+        </div>
+        <div class="card shadow-sm glass-card mt-3">
+            <div class="card-body">
+                <h6 class="card-title">Resources</h6>
+                <ul class="list-unstyled mt-3">
+                    <li><a href="#" class="text-decoration-none"><i class="fas fa-book"></i> Student Handbook</a></li>
+                    <li><a href="#" class="text-decoration-none"><i class="fas fa-video"></i> Orientation Videos</a></li>
+                    <li><a href="#" class="text-decoration-none"><i class="fas fa-file-alt"></i> Compliance Checklist</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}AI Assistant - Exam Registration System{% endblock %}
+
+{% block content %}
+<div class="assistant-page">
+    <div class="card shadow-sm glass-card">
+        <div class="card-body">
+            <h4 class="fw-bold mb-4 d-flex align-items-center gap-2">
+                <i class="fas fa-robot text-success"></i>
+                Smart Assistant
+            </h4>
+            <div class="assistant-thread mb-4">
+                {% if history %}
+                {% for item in history %}
+                <div class="assistant-exchange">
+                    <div class="prompt-bubble">
+                        <span class="badge bg-gradient me-2">You</span>
+                        {{ item.prompt }}
+                    </div>
+                    <div class="answer-bubble">
+                        <span class="badge bg-soft me-2"><i class="fas fa-robot"></i> Assistant</span>
+                        {{ item.answer }}
+                        {% if item.insights %}
+                        <ul class="insights">
+                            {% for insight in item.insights %}
+                            <li>{{ insight }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state text-center py-5">
+                    <i class="fas fa-sparkles fa-3x text-muted mb-3"></i>
+                    <h5>Ask anything!</h5>
+                    <p class="text-muted">Try "Predict my exam success" or "What modules should I focus on?"</p>
+                </div>
+                {% endif %}
+            </div>
+            <form method="post" class="assistant-form">
+                <div class="input-group input-group-lg">
+                    <input type="text" name="prompt" class="form-control frosted" placeholder="Ask about exams, analytics, or security" autofocus required>
+                    <button class="btn btn-success rounded-pill px-4" type="submit"><i class="fas fa-paper-plane"></i> Send</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

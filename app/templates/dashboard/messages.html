@@ -1,0 +1,136 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Messages - Exam Registration System{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm glass-card h-100">
+            <div class="card-body">
+                <h5 class="card-title fw-bold mb-3"><i class="fas fa-paper-plane text-primary"></i> Compose Message</h5>
+                <form method="post" action="{{ url_for('dashboard.messages', box=current_box) }}" class="message-form">
+                    <input type="hidden" name="form_action" value="compose">
+                    <div class="mb-3">
+                        <label for="receiver" class="form-label">To</label>
+                        {% if recipients %}
+                        <select id="receiver" name="receiver_id" class="form-select rounded-pill" required>
+                            <option value="" disabled selected>Select recipient</option>
+                            {% for user in recipients %}
+                            <option value="{{ user.id }}">{{ user.name }} ({{ user.role.title() }})</option>
+                            {% endfor %}
+                        </select>
+                        {% else %}
+                        <div class="alert alert-info frosted" role="alert">
+                            No recipients available yet. Once the administration team is online, you will be able to open a conversation.
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">Subject</label>
+                        <input type="text" id="subject" name="subject" class="form-control rounded-pill" placeholder="Subject" required {% if not recipients %}disabled{% endif %}>
+                    </div>
+                    <div class="mb-3">
+                        <label for="body" class="form-label">Message</label>
+                        <textarea id="body" name="body" class="form-control frosted" rows="5" placeholder="Write your message" required {% if not recipients %}disabled{% endif %}></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill" {% if not recipients %}disabled{% endif %}>Send Message</button>
+                </form>
+                <div class="mt-4 text-muted small">
+                    <i class="fas fa-info-circle me-1"></i> Students can reach admins and faculty; staff members can respond directly from their inbox.
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card shadow-sm glass-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title fw-bold mb-0"><i class="fas fa-inbox text-primary"></i> {{ 'Sent Items' if current_box == 'sent' else 'Inbox' }}</h5>
+                    <div class="btn-group">
+                        <a href="{{ url_for('dashboard.messages', box='inbox') }}" class="btn btn-sm {% if current_box == 'inbox' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill">Inbox</a>
+                        <a href="{{ url_for('dashboard.messages', box='sent') }}" class="btn btn-sm {% if current_box == 'sent' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill">Sent</a>
+                    </div>
+                </div>
+                {% if messages %}
+                <div class="list-group message-thread">
+                    {% for msg in messages %}
+                    <div class="list-group-item message-item {% if current_box == 'inbox' and not msg.is_read %}unread{% endif %}" id="msg-{{ msg.id }}">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                            <div class="flex-grow-1">
+                                <h6 class="fw-semibold mb-1">{{ msg.subject }}</h6>
+                                <p class="mb-1 text-muted">{{ msg.body }}</p>
+                                <div class="message-meta">
+                                    <span><i class="fas fa-user-circle"></i> {{ msg.sender.name if current_box == 'inbox' else msg.receiver.name }}</span>
+                                    <span><i class="far fa-clock"></i> {{ msg.created_at.strftime('%d %b %Y %H:%M') }}</span>
+                                    {% if current_box == 'sent' %}
+                                    <span class="status-icon">
+                                        {% if msg.is_read %}
+                                        <i class="fas fa-check-double"></i> Seen {{ msg.read_at.strftime('%d %b %Y %H:%M') if msg.read_at else '' }}
+                                        {% else %}
+                                        <i class="fas fa-check"></i> Delivered
+                                        {% endif %}
+                                    </span>
+                                    {% else %}
+                                    {% if msg.is_read %}
+                                    <span class="status-icon text-success"><i class="fas fa-check-double"></i> Read</span>
+                                    {% endif %}
+                                    {% endif %}
+                                </div>
+                                {% if msg.replies %}
+                                <div class="mt-2">
+                                    <span class="badge bg-soft"><i class="fas fa-comments"></i> {{ msg.replies|length }} Replies</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex flex-column align-items-end gap-2">
+                                {% if current_box == 'inbox' %}
+                                <form method="post" action="{{ url_for('dashboard.toggle_message_state', message_id=msg.id) }}" class="d-inline">
+                                    {% if msg.is_read %}
+                                    <input type="hidden" name="action" value="mark_unread">
+                                    <button class="btn btn-sm btn-outline-secondary rounded-pill"><i class="fas fa-envelope"></i> Mark unread</button>
+                                    {% else %}
+                                    <input type="hidden" name="action" value="mark_read">
+                                    <button class="btn btn-sm btn-primary rounded-pill"><i class="fas fa-envelope-open"></i> Mark read</button>
+                                    {% endif %}
+                                </form>
+                                {% endif %}
+                                <button class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="collapse" data-bs-target="#reply-{{ msg.id }}"><i class="fas fa-reply"></i> Reply</button>
+                            </div>
+                        </div>
+                        <div class="collapse mt-3" id="reply-{{ msg.id }}">
+                            <form method="post" action="{{ url_for('dashboard.messages', box=current_box) }}" class="reply-form">
+                                <input type="hidden" name="form_action" value="reply">
+                                <input type="hidden" name="parent_id" value="{{ msg.id }}">
+                                <div class="mb-2">
+                                    <textarea class="form-control frosted" rows="3" name="body" placeholder="Write a reply"></textarea>
+                                </div>
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-sm btn-success rounded-pill">Send Reply</button>
+                                </div>
+                            </form>
+                            {% if msg.replies %}
+                            <div class="mt-3 ps-3 border-start">
+                                {% for reply in msg.replies|sort(attribute='created_at', reverse=True) %}
+                                <div class="mb-2 small">
+                                    <div class="fw-semibold">{{ reply.sender.name }} <span class="text-muted">{{ reply.created_at.strftime('%d %b %Y %H:%M') }}</span></div>
+                                    <div>{{ reply.body }}</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-envelope-open fa-4x text-muted mb-3"></i>
+                    <h5>No Messages</h5>
+                    <p class="text-muted">You don't have any messages yet. Reach out using the compose panel.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

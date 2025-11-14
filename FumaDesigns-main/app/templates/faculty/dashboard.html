@@ -1,0 +1,65 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Faculty Desk - Exam Registration System{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm glass-card text-center">
+            <div class="card-body">
+                <i class="fas fa-user-check fa-2x text-success mb-2"></i>
+                <h3 class="fw-bold">{{ pending_approvals }}</h3>
+                <p class="text-muted mb-0">Pending Approvals</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm glass-card text-center">
+            <div class="card-body">
+                <i class="fas fa-clipboard-check fa-2x text-primary mb-2"></i>
+                <h3 class="fw-bold">{{ approved_today }}</h3>
+                <p class="text-muted mb-0">Approved Today</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm glass-card text-center">
+            <div class="card-body">
+                <i class="fas fa-calendar-alt fa-2x text-warning mb-2"></i>
+                <h3 class="fw-bold">{{ upcoming_exams|length }}</h3>
+                <p class="text-muted mb-0">Upcoming Exams</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card shadow-sm glass-card mt-4">
+    <div class="card-body">
+        <h5 class="card-title fw-bold mb-3"><i class="fas fa-calendar"></i> Upcoming Exams</h5>
+        {% if upcoming_exams %}
+        <div class="list-group">
+            {% for exam in upcoming_exams %}
+            <div class="list-group-item bg-transparent">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="fw-semibold mb-1">{{ exam.course.name }}</h6>
+                        <p class="mb-1 text-muted small">{{ exam.academic_year }} · {{ exam.semester }}</p>
+                    </div>
+                    <div class="text-end small text-muted">
+                        <div>{{ exam.exam_date.strftime('%d %b %Y') }}</div>
+                        <div>{{ exam.exam_time.strftime('%H:%M') if exam.exam_time else 'TBA' }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">No exams scheduled yet. Use the Set Exams tab to publish a new session.</p>
+        {% endif %}
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a href="{{ url_for('faculty.approvals') }}" class="btn btn-primary rounded-pill"><i class="fas fa-clipboard-check"></i> Approve Registrations</a>
+            <a href="{{ url_for('faculty.manage_exams') }}" class="btn btn-outline-secondary rounded-pill"><i class="fas fa-plus"></i> Set Exams</a>
+            <a href="{{ url_for('faculty.tickets') }}" class="btn btn-outline-primary rounded-pill"><i class="fas fa-headset"></i> Support Tickets</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

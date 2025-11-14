@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Flask
+instance/
+.webassets-cache
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# AI Models
+*.pkl
+*.h5
+*.joblib
+models/*.pkl
+
+# Data files
+data/*.csv
+data/*.json
+!data/sample_data.json
+
+# .gitignore
+venv/
+__pycache__/
+*.pyc
+instance/
+.env
+.DS_Store
+node_modules/

@@ -1,0 +1,92 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Set Exams - Exam Registration System{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm glass-card h-100">
+            <div class="card-body">
+                <h4 class="card-title fw-bold mb-3"><i class="fas fa-calendar-plus text-primary"></i> Publish Exam</h4>
+                <form method="post" action="{{ url_for('faculty.manage_exams') }}" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Course</label>
+                        <select name="course_id" class="form-select rounded-pill" required>
+                            <option value="" disabled selected>Select course</option>
+                            {% for course in courses %}
+                            <option value="{{ course.id }}">{{ course.name }} ({{ course.code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Exam Date</label>
+                        <input type="date" name="exam_date" class="form-control rounded-pill" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Start Time</label>
+                        <input type="time" name="exam_time" class="form-control rounded-pill">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Duration (mins)</label>
+                        <input type="number" name="duration_minutes" class="form-control rounded-pill" min="60" max="360" value="180">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Max Students</label>
+                        <input type="number" name="max_students" class="form-control rounded-pill" min="20" max="400" value="100">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Venue</label>
+                        <input type="text" name="venue" class="form-control rounded-pill" placeholder="e.g., Lesotho Hall A">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Academic Year</label>
+                        <input type="text" name="academic_year" class="form-control rounded-pill" placeholder="2024/2025" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Semester</label>
+                        <input type="text" name="semester" class="form-control rounded-pill" placeholder="Semester 1" required>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary rounded-pill">Publish Exam</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card shadow-sm glass-card">
+            <div class="card-body">
+                <h4 class="card-title fw-bold mb-3"><i class="fas fa-list text-warning"></i> Recent Exam Sessions</h4>
+                {% if exams %}
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th>Date</th>
+                                <th>Semester</th>
+                                <th>Venue</th>
+                                <th>Capacity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exam in exams %}
+                            <tr>
+                                <td>{{ exam.course.name }}</td>
+                                <td>{{ exam.exam_date.strftime('%d %b %Y') }}</td>
+                                <td>{{ exam.semester }}</td>
+                                <td>{{ exam.venue or 'TBA' }}</td>
+                                <td>{{ exam.max_students }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No exams recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

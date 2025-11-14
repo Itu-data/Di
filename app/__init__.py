@@ -1,0 +1,10 @@
+    from app.routes import auth, dashboard, exams, admin, ai_analytics, gdpr, api, assistant, faculty
+    app.register_blueprint(auth.bp)
+    app.register_blueprint(dashboard.bp)
+    app.register_blueprint(exams.bp)
+    app.register_blueprint(admin.bp)
+    app.register_blueprint(ai_analytics.bp)
+    app.register_blueprint(gdpr.bp)
+    app.register_blueprint(api.bp)
+    app.register_blueprint(assistant.bp)
+    app.register_blueprint(faculty.bp)
